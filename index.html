@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Call</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #F7F5EF; color: #17263F; font-family: system-ui, sans-serif; text-align: center; }
+  main { width: min(90vw, 420px); }
+  #number { font-size: 30px; font-weight: 700; margin: 0 0 24px; }
+  #call { display: block; padding: 24px; background: #17263F; color: #fff; font-size: 28px;
+          font-weight: 700; text-decoration: none; border-radius: 12px; }
+  #call:focus-visible { outline: 4px solid #C49A45; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p id="number">No phone number in this link</p>
+  <a id="call" hidden>Call now</a>
+</main>
+<script>
+  // The number sits after "#", so the browser never sends it to the web server.
+  function show() {
+    var digits = location.hash.slice(1).replace(/^\+/, "");
+    var valid = /^[1-9][0-9]{9,14}$/.test(digits);
+    var label = document.getElementById("number");
+    var button = document.getElementById("call");
+    button.hidden = !valid;
+    if (!valid) {
+      button.removeAttribute("href");
+      label.textContent = "No phone number in this link";
+      return;
+    }
+    label.textContent = "+" + digits.replace(/^91(\d{5})(\d{5})$/, "91 $1 $2");
+    button.href = "tel:+" + digits;
+  }
+  function openDialler() {
+    var button = document.getElementById("call");
+    if (!button.hidden) location.href = button.href;
+  }
+  window.addEventListener("hashchange", function () { show(); openDialler(); });
+  window.addEventListener("load", function () { setTimeout(openDialler, 300); });
+  show();
+</script>
+</body>
+</html>
